@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Rohini Kirana & General Stores</title>
+  <style>
+    :root {
+      --primary: #ff6f61;
+      --secondary: #6b5b95;
+      --accent: #005f73;
+      --bg: #fdf6e3;
+      --shadow: rgba(0,0,0,0.12);
+      --font-base: 1.15em;
+      --font-large: 1.3em;
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      font-family:'Segoe UI',sans-serif; font-size:var(--font-base);
+      background: linear-gradient(120deg, #fff9f4, #f0fff6, #f6f5ff);
+      background-size:300% 300%;
+      animation: bgShift 18s ease infinite;
+      color: #222;
+    }
+    @keyframes bgShift{
+      0%,100%{background-position:0% 0%}
+      50%{background-position:100% 100%}
+    }
+    header {
+      background: linear-gradient(45deg,var(--primary),var(--secondary));
+      color:#fff; text-align:center; padding:20px; position:relative;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    }
+    header h1 { font-size:2em; animation:pop 700ms; }
+    @keyframes pop{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);} }
+    .lang-toggle {position:absolute;top:18px;right:20px;}
+    .lang-toggle button {
+      padding:6px 10px; margin:0 4px; border:none;border-radius:6px;
+      background:rgba(255,255,255,0.2);color:#fff;cursor:pointer;transition:background .2s, transform .15s;
+    }
+    .lang-toggle button:hover{background:rgba(255,255,255,0.45);transform:scale(1.03);}
+    nav {
+      background:var(--secondary);display:flex;justify-content:center;align-items:center;
+      flex-wrap:wrap;padding:10px 0;gap:6px;position:sticky;top:0;z-index:20;
+    }
+    nav a {
+      color:#fff;padding:8px 16px;margin:4px;
+      border-radius:8px; text-decoration:none; font-weight:700;
+      transition:transform .15s, background .2s; cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+    }
+    nav a:hover, nav a.active {transform:scale(1.04);background:var(--accent);}
+    .container {max-width:1000px;margin:24px auto;padding:0 20px;}
+    .section {display:none;animation:fadeIn .35s ease-in;}
+    .section.active {display:block}
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+    h2 {text-align:center;margin-bottom:18px;color:var(--secondary);font-size:1.45em;}
+    .search-box input {
+      width:100%;padding:12px;border:2px solid var(--accent);border-radius:8px;
+      font-size:1em;margin-bottom:18px;box-shadow:inset 0 0 6px rgba(0,0,0,0.06);
+    }
+    .item-grid {
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;
+    }
+    .item-card {
+      background:#fff;padding:16px;border-radius:12px;
+      box-shadow:0 10px 20px var(--shadow);transition:transform .25s, box-shadow .25s;
+      font-size:1.05em;display:flex;flex-direction:column;
+    }
+    .item-card:hover{transform:translateY(-8px);box-shadow:0 18px 32px rgba(0,0,0,0.12)}
+    .item-card img {width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:10px;}
+    .item-card p {margin:8px 0 0 0;font-weight:700;}
+    .item-card select, .item-card input.notes {
+      width:100%;padding:8px;margin-top:10px;font-size:0.98em;border:1px solid var(--accent);border-radius:8px;
+    }
+    .item-card input.notes {background:#f7fff7}
+    .btn-row {display:flex;gap:8px;margin-top:12px;}
+    .add-btn, .remove-btn {
+      flex:1;padding:10px;border:none;border-radius:8px;color:#fff;font-size:1em;cursor:pointer;
+      box-shadow:0 6px 12px rgba(0,0,0,0.06);transition:transform .15s, opacity .15s;
+    }
+    .add-btn{background:var(--accent);} .remove-btn{background:#d94b4b}
+    .add-btn:hover, .remove-btn:hover{transform:translateY(-3px)}
+    #cart-count {display:inline-block;padding:6px 10px;background:var(--primary);color:#fff;border-radius:16px;font-weight:800;}
+    .checkout-btn {display:none;margin:24px auto;padding:14px 30px;background:var(--primary);color:#fff;font-size:1.05em;border:none;border-radius:12px;cursor:pointer}
+    .checkout-btn.enabled {display:block}
+    input[type="text"] {width:100%;padding:12px;margin:10px 0;font-size:1em;border:2px solid var(--accent);border-radius:8px}
+    input[type="text"]:focus{outline:none;border-color:var(--primary)}
+    .card {background:#fff;padding:18px;margin-bottom:24px;border-radius:12px;box-shadow:0 8px 18px var(--shadow)}
+    .popup {position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:26px;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,0.18);display:none;z-index:999;width:92%;max-width:520px;text-align:center}
+    .popup h3 {color:var(--secondary);margin-bottom:12px;font-size:1.25em}
+    .popup p {margin:6px 0}
+    .popup button {width:100%;padding:12px;margin-top:10px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer}
+    .popup .btn-row {display:flex;gap:8px}
+    .popup .btn-row button {flex:1}
+    footer {background:var(--secondary);color:#fff;text-align:center;padding:16px;margin-top:30px;border-top-left-radius:12px;border-top-right-radius:12px}
+    .contact-icon {width:20px;margin-right:8px;vertical-align:middle}
+    .support-whatsapp {position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;padding:14px;border-radius:50%;font-size:20px;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,0.12);}
+    .support-whatsapp:hover{transform:translateY(-6px)}
+    @media(max-width:600px){nav{flex-direction:column;align-items:center;} .item-card img{height:120px}}
+  </style>
+</head>
+<body>
+  <!-- Owner WhatsApp support -->
+  <a class="support-whatsapp" href="https://wa.me/919391561742" target="_blank" title="WhatsApp Support">💬</a>
+
+  <!-- Login popup -->
+  <div id="login-popup" class="popup" style="display:none;">
+    <h3><span data-en="Please enter your name" data-te="దయచేసి మీ పేరు ఇవ్వండి">Please enter your name</span></h3>
+    <input type="text" id="customer-name" placeholder="Your Name"><br>
+    <button id="login-continue"><span data-en="Continue" data-te="కొనసాగించండి">Continue</span></button>
+  </div>
+
+  <header>
+    <h1><span data-en="Rohini Kirana & General Stores" data-te="రోహిణి కిరాణా & జనరల్ స్టోర్లు">Rohini Kirana & General Stores</span></h1>
+    <div class="lang-toggle">
+      <button id="btn-en">EN</button>
+      <button id="btn-te">TE</button>
+    </div>
+  </header>
+
+  <nav id="mainNav">
+    <a data-page="grocery"><span data-en="Grocery" data-te="కిరాణా">Grocery</span></a>
+    <a data-page="fancy"><span data-en="Fancy" data-te="ఫ్యాన్సీ">Fancy</span></a>
+    <a data-page="cart"> <span data-en="Cart" data-te="కార్ట్">Cart</span> 🛒 (<span id="cart-count">0</span>)</a>
+    <a data-page="checkout"><span data-en="Checkout" data-te="చెకౌట్">Checkout</span></a>
+    <a data-page="contact"><span data-en="Contact Us" data-te="మమ్మల్ని సంప్రదించండి">Contact Us</span></a>
+  </nav>
+
+  <div class="container">
+    <div id="grocery" class="section active">
+      <h2><span data-en="Grocery Items" data-te="కిరాణా వస్తువులు">Grocery Items</span></h2>
+      <div class="search-box"><input id="search-grocery" type="text" placeholder="Search..."></div>
+      <div id="grocery-items" class="item-grid"></div>
+    </div>
+
+    <div id="fancy" class="section">
+      <h2><span data-en="Fancy Items" data-te="ఫ్యాన్సీ వస్తువులు">Fancy Items</span></h2>
+      <div class="search-box"><input id="search-fancy" type="text" placeholder="Search..."></div>
+      <div id="fancy-items" class="item-grid"></div>
+    </div>
+
+    <div id="cart" class="section">
+      <h2><span data-en="Your Cart" data-te="మీ కార్ట్">Your Cart</span></h2>
+      <div class="card" id="cart-list"></div>
+      <button id="goToCheckoutBtn" class="checkout-btn"><span data-en="Proceed to Checkout" data-te="చెకౌట్ కు వెళ్ళండి">Proceed to Checkout</span></button>
+    </div>
+
+    <div id="checkout" class="section">
+      <h2><span data-en="Checkout" data-te="చెకౌట్">Checkout</span></h2>
+      <div class="card">
+        <p><span data-en="Your Name & Phone:" data-te="మీ పేరు & ఫోన్:">Your Name & Phone:</span></p>
+        <input type="text" id="checkout-name" placeholder="Name">
+        <input type="text" id="checkout-phone" placeholder="Phone / WhatsApp">
+        <button id="placeOrderBtn" class="checkout-btn enabled"><span data-en="Place Order" data-te="ఆర్డర్ ఇవ్వండి">Place Order</span></button>
+      </div>
+    </div>
+
+    <div id="contact" class="section">
+      <h2 style="font-size:var(--font-large);"><span data-en="Contact Us" data-te="మమ్మల్ని సంప్రదించండి">Contact Us</span></h2>
+      <div class="card" style="font-size:1.05em;line-height:1.6;">
+        <p><img src="https://i.imgur.com/3eUZQG7.png" class="contact-icon"><strong><span data-en="Owner:" data-te="మా యజమాని:">Owner:</span></strong> S Anjaneyulu</p>
+        <p><img src="https://i.imgur.com/3g7nmJC.png" class="contact-icon"><strong><span data-en="Phone:" data-te="ఫోన్:">Phone:</span></strong> 9391342584</p>
+        <p><img src="https://i.imgur.com/3g7nmJC.png" class="contact-icon"><strong><span data-en="WhatsApp:" data-te="వాట్సాప్:">WhatsApp:</span></strong> 8520901708, 9391561742</p>
+        <p><img src="https://i.imgur.com/57pSp7R.png" class="contact-icon"><strong><span data-en="Address:" data-te="చిరునామా:">Address:</span></strong> Main Road, Yerrabalem</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order success popup -->
+  <div id="order-success" class="popup">
+    <h3><span data-en="Order Placed!" data-te="ఆర్డర్ పొందబడింది!">Order Placed!</span></h3>
+    <p><span data-en="Thanks for shopping!" data-te="మీ షాపింగ్‌కు ధన్యవాదాలు!">Thanks for shopping!</span></p>
+    <p><strong><span data-en="Bill #:" data-te="బిల్ #:">Bill #:</span></strong> <span id="bill-number"></span></p>
+    <div class="btn-row">
+      <button id="sendWaBtn"><span data-en="Send via WhatsApp" data-te="WhatsApp ద్వారా పంపండి">Send via WhatsApp</span></button>
+      <button id="downloadBtn"><span data-en="Download Invoice" data-te="ఇన్వాయిస్ డౌన్లోడ్">Download Invoice</span></button>
+    </div>
+    <button id="closePopupBtn" style="background:#d94b4b;margin-top:12px;">Close</button>
+  </div>
+
+  <footer><small>© 2026 Rohini Kirana & General Stores</small></footer>
+
+  <script>
+    // --- Configuration / state ---
+    const OWNER_WA = '919391561742'; // owner number with country code (91)
+    let customerName = localStorage.getItem('customerName') || '';
+    let cart = JSON.parse(localStorage.getItem('rk_cart') || '[]');
+    let lang = 'en';
+    let currentBillSeq = null; // will be set when generating bill
+
+    // --- Data ---
+    const groceryData = [
+      { name_en:"Turmeric", name_te:"పసుపు", img:"turmeric.jpg" },
+      {name_en:"Kumkam",name_te:"కుంకుమ", img:"kumkum.jpg" }, 
+      { name_en:"Jaggery", name_te:"బెల్లం", img:"jaggery.jpg" },
+      { name_en:"Black Jaggery", name_te:"నల్ల బెల్లం", img:"blackjaggery,jpg.webp" },
+      { name_en:"Kandi Pappu (Toor Dal)", name_te:"కందిపప్పు", img:"toor-dal.jpg" },
+      { name_en:"Green Gram Dal (Pesara pappu)", name_te:"పెసరపప్పు", img:".jpg" },
+      {name_en:"Green gram(Pesalu)", name_te:"పెసలు", img:"blackpesearu.jpg" },
+      {name_en:"Senagalu Red", name_te:"శెనగలు ఎర్ర", img:"senagalu.jpg" },
+      { name_en:"Senagalu White", name_te:"శెనగలు తెలుపు", img:"whitesenagalu.jpg" },
+      { name_en:"Bengal Gram Dal", name_te:"పచ్చి శెనగపప్పు", img:"bengal-gram-dal.jpg" },
+      { name_en:"Sambar Powder", name_te:"సాంబార్ పొడి", img:"smabar,jpg.webp" },
+      { name_en:"Rasam Powder", name_te:"రసం పొడి", img:"rasam.jpg" },
+      { name_en:"Masala Chilli Powder", name_te:"కారం", img:"vijay-chilli-powder.jpg" },
+      { name_en:"Masala Chilli Powder(ashirvaad)", name_te:"కారం(ashirvaad)", img:"ashirvaadkaram.jpg" },
+      { name_en:"Pachi Chilli Powder", name_te:"పచ్చికారం ", img:"deepak.jpg" },
+      { name_en:"Cumin Seeds", name_te:"జీలకర్ర", img:"jeera.jpg" },
+      { name_en:"Sugar(loose)", name_te:"పంచదార(loose)", img:"loose-white-sugar.jpg" },
+      { name_en:"Sugar", name_te:"పంచదార", img:"madhur.jpg" },
+      { name_en:"Ground Nuts", name_te:"వేరుశెనగ", img:"ground.jpg" },
+      { name_en:"Urad Dal", name_te:"మినపపప్పు", img:"urad.jpg" },
+      { name_en:"Stuffed Rice", name_te:"సగ్గుబియ్యం", img:"bigsaggubiyam.jpg" },
+      { name_en:"Fried Gram", name_te:"పోట్నాలు ", img:"fried gram.jpg" },
+      { name_en:"Coconut", name_te:"పచ్చి కొబ్బరి ", img:"coconut.jpg" },
+      { name_en:"Red Chillies", name_te:"ఎర్ర మిర్చి", img:"redchilies.jpg" },
+      { name_en:"Tamarind", name_te:"చింతపండు", img:"tamarind.jpg" },
+      { name_en:"Sai Pappu", name_te:"సాయిపప్పు", img:"saipapu.jpg" },
+      { name_en:"Senaga Flour", name_te:"శనగ పిండి", img:"wheatflour.jpg" },
+      { name_en:"Maida Flour", name_te:"మైదా పిండి", img:"maida.jpg" },
+      { name_en:"Vammu", name_te:"వాము", img:"vammu.jpg" },
+      { name_en:"Rice Flour", name_te:"శెనగపప్పు ", img:"ricewheat.jpg" },
+      {name_en:"Ashirwad Atta", name_te:"అశిర్వాద్ అట్టా", img:"aashirvaad.jpg" },
+      
+      {name_en:"Semyia", name_te:"సేమియా", img:"semyia.jpg" },
+      {name_en:"Semyia Bambimo", name_te:"సేమియా (Bambimo)", img:"bambino.jpg" },
+      {name_en:"Jeedi Pappu", name_te:"జీడిపప్పు", img:"jeedi.jpg" },
+
+      { name_en:"Badam", name_te:"బాదం", img:"https:badam.jpg" },
+      {name_en:"Kismiss", name_te:"కిస్మిస్", img:"kismiss.jpg" },
+      
+      { name_en:"Gulab Jamun Packet", name_te:"గులాబ్ జామున్ (Paket)", img:"jamun.jpg" },
+           
+      { name_en:" Idly Ravva Lalitha", name_te:" లలిత ఇడ్లీ రవ్వ", img:"https://i.ibb.co/2nQZ2YR/toor-dal.jpg" },
+      {name_en:"Pitambri",name_te:"పీతాంబరి",img:"pitambri.jpg"},
+      { name_en:"Salt", name_te:"ఉప్పు", img:"salt.jpg" },
+      { name_en:"Rock Salt", name_te:"కళ్ళు ఉప్పు ", img:"rock-salt.jpg" },
+      {name_en:"TATA Salt", name_te:"టాటా ఉప్పు", img:"tatasalt.jog.jpg" },
+      { name_en:"Garam Masala", name_te:"గరం మసాలా", img:"garam.jpg" },
+      { name_en:"Coriander(Daniyalu)", name_te:"దనియాల", img:"daniyalu.jpg" },
+      { name_en:"Coriander Powder", name_te:"దనియాల పొడి", img:"https://i.ibb.co/p26BhqD/tea.jpg" },
+      { name_en:"Black Pepper", name_te:"మిరియాలు", img:"pepper.jpg" },
+      { name_en:"Cardamom(Yalukalu)", name_te:"ఏలకులు", img:"yalukalu.jpg" },
+      {name_en:"Chicken Masala(box)" ,name_te:"చికెన్ మసాల(box)", img:"chicken.jpg.jpg" },
+      {name_en:"Chicken Masala(5r)" ,name_te:"చికెన్ మసాలా(5రూపాయలు)", img:"https://i.ibb.co/2nQZ2YR/toor-dal.jpg" },
+      { name_en:"Chicken Masala(10r)", name_te:"చికెన్ మసాలా(10రూపాయలు)", img:"https://i.ibb.co/2s1K7qL/oil.jpg" },
+      {name_en:"Mutton Masala(5r)", name_te:"మటన్ మసాలా(5రూపాయలు)", img:"muttton.jpg" },
+      { name_en:"Mutton Masala(10r)", name_te:"మటన్ మసాలా(10రూపాయలు)", img:"muttton.jpg" },
+      { name_en:"Fish Masala(5r)", name_te:"ఫిష్ మసాలా(5రూపాయలు)", img:"fish.jpg" },
+      { name_en:"Lavangalu", name_te:"లవంగాలు", img:"lavangalu.jpg" },
+      { name_en:"Chekka", name_te:"దాల్చిన చెక్క", img:"chekka.jpg" },
+      { name_en:"Mustard Seeds", name_te:"ఆవాలు", img:"mustard.jpg" },
+      { name_en:"Fenugreek Seeds", name_te:"మెంతులు", img:"mentulu.jpg" },      
+      { name_en:"Ginger", name_te:"అల్లం", img:"ginger.jpg" },
+      { name_en:"Garlic", name_te:"వెల్లుల్లి", img:"garlic.jpg" },
+      { name_en:"Garlic Paste", name_te:"వెల్లుల్లి (Paste)", img:"garlicpaste.jpg" },
+      { name_en:"Onion", name_te:"ఉల్లిపాయలు", img:"onion.jpg" },
+      { name_en:"Ragii Pindi", name_te:"రాగి పిండి", img:"ragii.jpg" },
+      { name_en:"Bombai Ravaa", name_te:"బాంబాయి రవ్వ", img:"bombaisuji.jpg" },
+      { name_en:"Goduma Ravva", name_te:"గోధుమ రవ్వ", img:"https://i.ibb.co/7vZ1GmH/coffee.jpg" },
+      {name_en:"Rice Bran Oil", name_te:"ఫ్రీడమ్ రైస్ బ్రాండ్ నూనె ", img:"ricebrand.jpg" },
+      { name_en:"Freedom Sunflower Oil", name_te:"ఫ్రీడమ్ సన్ఫ్లవర్ నూనె", img:"freedom.jpg" },
+      { name_en:"Groundnut Oil", name_te:"వేరుశెనగ నూనె", img:"vijaya.jpg" },
+      { name_en:" Priya Palm Oil", name_te:"పామాయిల్", img:"palm.jpg" },
+      { name_en:"Coconut Oil", name_te:"కొబ్బరి నూనె", img:"para.jpg" },
+      { name_en:"Poppy Seeds(Gasagaslu)", name_te:"గసగసాలు ", img:"gasa.jpg" },
+      { name_en:"Alum Jaggery", name_te:"పటికి బెల్లం ", img:"alum-jaggery.jpg" },
+      { name_en:"Durga Ghee", name_te:"దుర్గ నెయ్యి", img:"ghhedurga.jpg" },
+      {name_en:"GRB Ghee", name_te:"జిఆర్‌బి నెయ్యి", img:"grb.jpg" },
+      {name_en:"Biryani Masala Packet all items", name_te:"బిర్యాని మసాలా దినుసుల ", img:"biryani.jpg" },
+      { name_en:"Chaat Masala", name_te:"చాట్ మసాలా", img:"chat.jpg" },
+      { name_en:"Coconut Powder", name_te:"కొబ్బరి పొడి", img:"coconutpowder.jpf.webp" },
+      { name_en:"Unity Basmati Rice Loose", name_te:"బాసుమతి రైస్ లూస్ యూనిటీ", img:"unity.jpg" },
+      { name_en:"Packet  Basmati Rice", name_te:"ప్యాకెట్ బాస్మతి బియ్యం", img:"basmatiloose.jpg" },
+      { name_en:"Palndu Rice(26kgs)", name_te:"పల్నాడు రైస్(26kgs)", img:"palndau.jpg" },
+      { name_en:"Annpurna Rice(26kgs)", name_te:"అన్నపూర్ణ రైస్(26kgs)", img:"https://i.ibb.co/7vZ1GmH/coffee.jpg" },
+      { name_en:"Red and White Rice(26kgs)", name_te:"మసరలు(26kgs) ", img:"https://i.ibb.co/HgFQnWg/turmeric.jpg" },
+      { name_en:"Natural Rice", name_te:"నెచురల్", img:"https://i.ibb.co/6nN6f8X/jaggery.jpg" },
+      { name_en:"Lalitha Rice", name_te:" లలిత Rice", img:"lalitha.jpg"},
+      {name_en:"Swipper Floor Cleaner", name_te:"స్విప్పర్ ఫ్లోర్ క్లీనర్", img:"indoor.jpg" },
+      {name_en:"Swipper Outdoor Cleaner", name_te:"స్విప్పర్ అవుట్‌డోర్ క్లీనర్", img:"outdoor.webp" },
+      
+      
+    ];
+
+    const fancyData = [
+      { name_en:"Taj Tea", name_te:"టాజ్ టీ", img:"taj.jpg" },
+      {name_en:"Red Label",name_te:"రెడ్ లేబుల్", img:"redlabel.jpg" }, 
+      { name_en:"Red Label Natural Care", name_te:"రెడ్ లేబుల్ నేచురల్ కేర్", img:"rednaturalcare.webp" },
+      { name_en:"Nescafe Coffee(2rup)", name_te:"నెస్కాఫే కాఫీ(2rup)", img:"nescafe2.jpg" },
+      { name_en:"Nescafe Coffee(5rup)", name_te:"నెస్కాఫే కాఫీ(5rup)", img:"nescafe5 - Copy.webp" },
+      { name_en:"Bru Coffee(5rup)", name_te:"బ్రూ కాఫీ(5rup)", img:"bru5.jpg" },
+       { name_en:"Bru Coffee(2rup)", name_te:"బ్రూ కాఫీ(2rup)", img:"bru2.jpg" },
+       {name_en:"Continental Coffee",name_te:"కాంటినెంటల్ కాఫీ", img:"conti2.jpg" },
+      
+      { name_en:"Kissan Tomato Ketchup", name_te:"కిస్సాన్ టమోటా కిచప్", img:"kissan.jpg" },
+      
+      { name_en:"Kissan Mixed Fruit Jam", name_te:"కిస్సాన్ మిక్స్ ఫ్రూట్ జామ్", img:"kisanjam.jpg" },
+      { name_en:"Horlicks", name_te:"హార్లిక్స్", img:"horlick.jpg" },
+      {name_en:"boost",name_te: "బూస్ట్",img:"boost.jpg"},
+     
+      { name_en:"Santoor Soap", name_te:"సాంటూర్ సబ్బు", img:"https://i.ibb.co/nQ8336P/soap.jpg" },
+      {name_en:"Santoor White", name_te:"సాంటూర్ వైట్", img:"sanwhite.jpg" },
+      { name_en:"Santoor Gold", name_te:"సాంటూర్ గోల్డ్", img:"sangold.jpg" },
+      {name_en:"Santoor Lime", name_te:"సాంటూర్ లైమ్", img:"sanlime.jpg" },
+
+      { name_en:"Cinthol Cool", name_te:"సింథాల్ కూల్", img:"cincool.jpg" },
+      { name_en:"Cinthol Old", name_te:"సింథాల్ ఓల్డ్", img:"cinold.jpg" },
+      { name_en:"Cinthol lime", name_te:"సింథాల్ ", img:"cinlime.jpg" },
+      { name_en:"Lux Soap", name_te:"లక్స్ సబ్బు", img:"lux.jpg" },
+      { name_en:"Mysore Sandal Soap", name_te:"మైసూర్ శందన సబ్బు", img:"mysore.jpg" },
+      {name_en:"Mysore Sandal Gold",name_te:"మైసూర్ శందన గోల్డ్", img:"mysoregold.jpg" },
+      { name_en:"Mysore Sandal Soap(3 Pack)", name_te:"మైసూర్ శందన సబ్బు(3 Pack)", img:"mysoreset.jpg" },
+      { name_en:"Dettol Cool", name_te:"డెటాల్ కూల్", img:"dettolcool.jpg" },
+      { name_en:"Dettol Skin Care", name_te:"డెటాల్ స్కిన్ కేర్", img:"dettolskincare.jpg" },
+      {name_en:"Lifeboy", name_te:"లైఫ్ బాయ్", img:"life.jpg" },
+      { name_en:"Pears Soap", name_te:"పియర్స్ సబ్బు", img:"pears.jpg" },
+      {name_en:"Rexona Soap", name_te:"రెక్సోనా సబ్బు", img:"rex.jpg" },
+      {name_en:"No 1", name_te:"No 1", img:"no1.jpg" },
+      
+
+      {name_en:"SurfExcel Soap", name_te:"సర్ఫ్ ఎక్సెల్ సబ్బు", img:"surx.jpg" },
+      
+      {name_en:"XXX soap", name_te:"XXX సబ్బు", img:"xxsoap.jpg" },
+      {name_en:"Vim Bar Soap", name_te:"విమ్ బార్ సబ్బు", img:"vimbox.jpg" },
+      {name_en:"Vim Liquid", name_te:"విమ్ లిక్విడ్", img:"" },
+      {name_en:"Exo Bar Soap", name_te:"ఎక్సో బార్ సబ్బు", img:"exo.jpg" },
+      {name_en:"Revive Liquid", name_te:"రెవైవ్ లిక్విడ్", img:"revive.jpg" },
+      {name_en:"Steel Piece", name_te:"స్టీల్ పీస్", img:"steel.jpg" },
+      {name_en:"Spogy Piece", name_te:"స్పోగీ పీస్", img:"spongy.jpg" },
+
+      {name_en:"Vim Soap(Yellow)", name_te:"విమ్ సబ్బు(Yellow)", img:"vimlime.jpg" },
+      {name_en:"surfexcel powder", name_te:"సర్ఫ్ ఎక్సెల్ పొడి", img:"surpow.jpg" },
+      {name_en:"Ariel Powder", name_te:"ఏరియల్ పొడి", img:"airel.jpg" },
+      {name_en:"Tide Powder", name_te:"టైడ్ పొడి", img:"tide.jpg" },
+      {name_en:"Nirma Powder", name_te:"నిర్మా పొడి", img:"nirma.jpg" },
+      {name_en:"surfexcel liquid(Top)", name_te:"సర్ఫ్ ఎక్సెల్ లిక్విడ్(Top)", img:"surfront.jpg" },
+      {name_en:"surfexcel liquid(Front)", name_te:"సర్ఫ్ ఎక్సెల్ లిక్విడ్(front)", img:"surfront.jpg" },
+      {name_en:"Ariel Liquid(Top)", name_te:"ఏరియల్ లిక్విడ్(Top)", img:"airelfront.jpg" },
+      {name_en:"Airel Liquid(front)", name_te:"ఏరియల్ లిక్విడ్(front)", img:"airelfront.jpg" },
+      {name_en:"Rin Liquid", name_te:" రిన్", img:"rinliq.jpg" },
+      {name_en:"Fab Liquid", name_te:"ఫ్యాబ్ లిక్విడ్", img:"fab.jpg" },
+      {name_en:"Colgate Toothpaste", name_te:"కోల్గేట్ టూత్ పేస్ట్", img:"colgate.jpg" },
+      {name_en:"Colgate Active Salt Toothpaste", name_te:"కోల్గేట్ యాక్టివ్ సాల్ట్ టూత్ పేస్ట్", img:"colgatesalt.png" },
+      {name_en:"Pepsodent Toothpaste", name_te:"పెప్సోడెంట్ టూత్ పేస్ట్", img:"pep.webp" },
+      {name_en:"Closeup Toothpaste", name_te:"క్లోజప్ టూత్ పేస్ట్", img:"close.jpg" },
+      {name_en:"Dabur Red Toothpaste", name_te:"డాబర్ రెడ్ టూత్ పేస్ట్", img:"dabur.jpg" },   
+      {name_en:"Dabur Meswak Toothpaste", name_te:"డాబర్ మేస్వాక్ టూత్ పేస్ట్", img:"daburmesk.jpg" },
+      {name_en:"Sesodyne Toothpaste(Gel)", name_te:"సెసోడైన్ టూత్ పేస్ట్(Gel)", img:"sensogel.jpg" },
+      {name_en:"Sesodyne Toothpaste(Mint)", name_te:"సెసోడైన్ టూత్ పేస్ట్(Mint)", img:"senso.jpg" },
+      {name_en:"Sensodyne Tooth Brush", name_te:" సెసోడైన్ టూత్ బ్రష్", img:"sensobrush.jpg" },
+      {name_en:"Colgate Tooth Brush", name_te:"కోల్గేట్ టూత్ బ్రష్", img:"colagtebrush.jpg" },
+      {name_en:"Oral-B Tooth Brush", name_te:"ఒరల్-బి టూత్ బ్రష్", img:"oralb.jpg" },
+
+      {name_en:"Dabur Honey", name_te:"డాబర్ హనీ", img:"dhoney.jpg" },
+      {name_en:"Lion Honey", name_te:"లయన్ హనీ", img:"lhoney.jpg" },
+      {name_en:"Dabur Amla Hair Oil", name_te:"డాబర్ ఆమ్లా హెయిర్ ఆయిల్", img:"amla.jpg" },
+      {name_en:"Parachute Coconut Oil", name_te:"పరాచూట్ కొబ్బరి నూనె", img:"parachutoil.jpg" },
+      {name_en:"Parachute Jasmine Oil", name_te:"పరాచూట్ జాస్మిన్ నూనె", img:"parajas.jpg" },
+      {name_en:"Parachute Arurvedic Hair Oil", name_te:"పరాచూట్ ఆయుర్వేద హెయిర్ ఆయిల్", img:"paraardu.jpg" },
+      {name_en:"Badam Hair Oil", name_te:"బాదం హెయిర్ ఆయిల్", img:"badamoil.jpg" },
+      {name_en:"Dabur Vatika Hair Oil", name_te:"డాబర్ వాటికా హెయిర్ ఆయిల్", img:"" },
+      {name_en:"Ashwiminni Hair Oil", name_te:"అశ్వమిన్నీ హెయిర్ ఆయిల్", img:"ashmini.jpg" },
+      {name_en:"Dabur Gulabari Rose Water", name_te:"డాబర్ గులాబరి రోజ్ వాటర్", img:"rose.jpg" },
+      {name_en:"Navaratna Oil", name_te:"నవరత్న నూనె", img:"nava.jpg" },
+
+      {name_en:"Lizol Cleaner", name_te:"లిజోల్ క్లీనర్", img:"lizol.jpg" },
+      {name_en:"Dettol Liquid Hand Wash", name_te:"డెటాల్ లిక్విడ్ హ్యాండ్ వాష్", img:"detoolhand.jpg" },
+      {name_en:"Dettol Antiseptic Liquid", name_te:"డెటాల్ యంటిసెప్టిక్ లిక్విడ్", img:"detoolliq.jpg" },
+      {name_en:"Harpic Toilet Cleaner(Red)", name_te:"హార్పిక్ టాయిలెట్ క్లీనర్(Red)", img:"" },
+      {name_en:"Vim Dish Wash Liquid", name_te:"విమ్ డిష్ వాష్ లిక్విడ్", img:"vimliq.jpg" },
+      {name_en:"Harpic Bathroom Cleaner(Blue)", name_te:"హార్పిక్ బాత్‌రూమ్ క్లీనర్(Blue)", img:"harpic.jpg" },
+      {name_en:"Peniol Cleaner", name_te:"పెనియోల్ క్లీనర్", img:"peniol.jpg" },
+      {name_en:"Acid Toilet Cleaner", name_te:"యాసిడ్ టాయిలెట్ క్లీనర్", img:"acid.jpg" },
+      {name_en:"Ujala Blue", name_te:"ఉజాలా బ్లూ", img:"ujala.jpg" },
+      {name_en:"Bleaching Powder", name_te:"బ్లీచింగ్ పొడి", img:"bleach.jpg" },
+      {name_en:"Odonil Air Freshner", name_te:"ఓడోనిల్ ఎయిర్ ఫ్రెష్నర్", img:"odonil.jpg" },
+      {name_en:"Comfort Fabric Conditioner", name_te:"కంఫర్ట్ ఫాబ్రిక్ కండిషనర్", img:"comfort.jpg" },
+      {name_en:"Comfort packets(4rup)", name_te:"కంఫర్ట్ ప్యాకెట్లు(4 రూపాయలు)", img:"Comfort4.jpg" },
+      {name_en:"Soft Touch Fabric Conditioner", name_te:"సాఫ్ట్ టచ్ ఫాబ్రిక్ కండిషనర్", img:"soft.jpg" },
+
+
+      {name_en:"Agarbathi(Cycle)", name_te:"అగర్బత్తి(Cycle)", img:"cycle.jpg" },
+      {name_en:"Agarbathi(Chandana)", name_te:"అగర్బత్తి(చందన)", img:"chandan.jpg" },
+      {name_en:"Agarbathi(Zet black)", name_te:"అగర్బత్తి(Zet బ్లాక్)", img:"zet.jpg" },
+      {name_en:"Agarbathi(Ambika)", name_te:"అగర్బత్తి(అంబిక)", img:"ambika.jpg" },
+      {name_en:"Agarbathi Temple", name_te:"అగర్బత్తి టెంపుల్", img:"temple.jpg" },
+
+      {name_en:"Deppam Oil", name_te:"దీపం నూనె", img:"deppam.jpg" },
+      {name_en:"Deppam Wicks", name_te:"దీపం ఒతులు", img:"wicks.jpg" },
+      {name_en:"Cow Ghee", name_te:"గోవు నెయ్యి", img:"cowghee.jpg" },
+      {name_en:"Doop Stick", name_te:"దూప్ స్టిక్", img:"sivadoops.jpg" },
+      {name_en:"Match Box(Box)", name_te:"మ్యాచ్ బాక్స్(Box)", img:"matchbox.jpg" },
+      {name_en:"Camphor", name_te:"కర్పూరం", img:"camphor.jpg" },
+      {name_en:"Coconut Palm",name_te:" కొబ్బరి కాయ", img:"cocopalm.jpg" },
+
+      {name_en:"Sastri Balm", name_te:"శాస్త్రి బామ్", img:"https://i.ibb.co/2nQZ2YR/toor-dal.jpg" },
+      {name_en:"Vicks VapoRub", name_te:"విక్స్ వాపోరబ్", img:"https://i.ibb.co/2s1K7qL/oil.jpg" },
+      {name_en:"Zandu Balm", name_te:"జండు బామ్", img:"https://i.ibb.co/7vZ1GmH/coffee.jpg" },
+      {name_en:"Vicks Inhaler", name_te:"విక్స్ ఇన్హేలర్", img:"https://i.ibb.co/HgFQnWg/turmeric.jpg" },
+
+      {name_en:"Pond's Powder", name_te:"పాండ్ పౌడర్", img:"https://i.ibb.co/6nN6f8X/jaggery.jpg" },
+      {name_en:"Pond's White Beauty", name_te:"పాండ్ వైట్ బ్యూటీ", img:"https://i.ibb.co/p26BhqD/tea.jpg" },
+      {name_en:"Borrow + Talcum Powder", name_te:"బోరో + టాల్కం పౌడర్", img:"https://i.ibb.co/nQ8336P/soap.jpg" },
+      {name_en:"Nycil Talcum Powder", name_te:"నైసిల్ పౌడర్", img:"https://i.ibb.co/1RLQxRt/gift-box.jpg" },
+      {name_en:"Shower to Shower Powder", name_te:"షవర్ టు షవర్ పౌడర్", img:"https://i.ibb.co/2nQZ2YR/toor-dal.jpg" },
+
+      {name_en:"Clinic+ Shampoo", name_te:"క్లినిక్+ షాంపూ", img:"https://i.ibb.co/2s1K7qL/oil.jpg" },
+      {name_en:"Head & Shoulders Shampoo", name_te:"హెడ్ & షోల్డర్స్ షాంపూ", img:"https://i.ibb.co/7vZ1GmH/coffee.jpg" },
+      {name_en:"Dove Shampoo", name_te:"డోవ్ షాంపూ", img:"https://i.ibb.co/HgFQnWg/turmeric.jpg" },
+      {name_en:"Pantene Shampoo", name_te:"పాంటేన్ షాంపూ", img:"https://i.ibb.co/6nN6f8X/jaggery.jpg" },
+      {name_en:"TRESemme Shampoo", name_te:"ట్రెసేమ్ షాంపూ", img:"https://i.ibb.co/p26BhqD/tea.jpg" },
+      {name_en:"Sunsilk Shampoo", name_te:"సన్‌సిల్క్ షాంపూ", img:"https://i.ibb.co/nQ8336P/soap.jpg" },
+      {name_en:"Meeraa Shampoo", name_te:"మీరా షాంపూ", img:"https://i.ibb.co/1RLQxRt/gift-box.jpg" },
+      {name_en:"Meeraa Onion Shampoo", name_te:"మీరా ఒనియన్ షాంపూ", img:"https://i.ibb.co/2nQZ2YR/toor-dal.jpg" },
+      {name_en:"Chick Shampoo(Black)", name_te:"చిక్ షాంపూ(Black)", img:"https://i.ibb.co/2s1K7qL/oil.jpg" },
+      {name_en:"Chick Shampoo(White)", name_te:"చిక్ షాంపూ(White)", img:"https://i.ibb.co/7vZ1GmH/coffee.jpg" },
+      {name_en:"Sunsilk Shampoo", name_te:"సన్‌సిల్క్ షాంపూ", img:"https://i.ibb.co/HgFQnWg/turmeric.jpg" },
+      {name_en:"Indulekha Shampoo", name_te:"ఇందులేఖా షాంపూ", img:"https://i.ibb.co/6nN6f8X/jaggery.jpg" },
+
+      {name_en:"Indica Easy Shampoo", name_te:"ఇండికా ఈజీ షాంపూ", img:"https://i.ibb.co/6nN6f8X/jaggery.jpg" },
+      {name_en:"Godrej Hair Colour", name_te:"గోద్రెజ్ హెయిర్ కలర్", img:"https://i.ibb.co/p26BhqD/tea.jpg" },
+      {name_en:"VIP Hair Colour", name_te:"విఐపి హెయిర్ కలర్", img:"https://i.ibb.co/nQ8336P/soap.jpg" },
+      {name_en:"Black Gold Hair Colour", name_te:"బ్లాక్ గోల్డ్ హెయిర్ కలర్", img:"https://i.ibb.co/1RLQxRt/gift-box.jpg" },  
+
+      {name_en:"Yippee Noodles(Family Pack)", name_te:"యిప్పీ నూడుల్స్(Family Pack)", img:"https://i.ibb.co/2nQZ2YR/toor-dal.jpg" },
+      {name_en:"Yippee Nodeles(5Rup)", name_te:"యిప్పీ నూడుల్స్(5 రూపాయలు)", img:"https://i.ibb.co/2s1K7qL/oil.jpg" },
+      {name_en:"Yippee Noodles(10Rup)", name_te:"యిప్పీ నూడుల్స్(10 రూపాయలు)", img:"https://i.ibb.co/7vZ1GmH/coffee.jpg" },
+      {name_en:"Maggi Noodles(Family Pack)", name_te:"మాగి నూడుల్స్(Family Pack)", img:"https://i.ibb.co/2s1K7qL/oil.jpg" },
+      {name_en:"Maggi Noodles(5Rup)", name_te:"మాగి నూడుల్స్(5 రూపాయలు)", img:"https://i.ibb.co/HgFQnWg/turmeric.jpg" },
+      {name_en:"Maggi Noodles(10Rup)", name_te:"మాగి నూడుల్స్(10 రూపాయలు)", img:"https://i.ibb.co/6nN6f8X/jaggery.jpg" },
+
+      {name_en:"Sunfeast Biscuit", name_te:"సన్‌ఫెస్ట్ బిస్కెట్", img:"https://i.ibb.co/p26BhqD/tea.jpg" },
+      {name_en:"Sunfeast Marie Gold", name_te:"సన్‌ఫెస్ట్ మరీ గోల్డ్", img:"https://i.ibb.co/nQ8336P/soap.jpg" },    
+      {name_en:"Sunfeast Bounce(Chocolate)", name_te:"సన్‌ఫెస్ట్ బౌన్స్(Chocolate)", img:"https://i.ibb.co/1RLQxRt/gift-box.jpg" },
+      {name_en:"Sunfeast Dark Fantasy", name_te:"సన్‌ఫెస్ట్ డార్క్ ఫాంటసీ", img:"https://i.ibb.co/2nQZ2YR/toor-dal.jpg" }, 
+      {name_en:"Sunfeast Bounce(Orange)", name_te:"సన్‌ఫెస్ట్ డెలిషస్", img:"https://i.ibb.co/2s1K7qL/oil.jpg" },
+      {name_en:"Britannia Milk Bikis", name_te:"బ్రిటానియా మిల్క్ బికిస్", img:"https://i.ibb.co/7vZ1GmH/coffee.jpg" },
+      {name_en:"Britannia Good Day", name_te:"బ్రిటానియా గుడ్ డే", img:"https://i.ibb.co/HgFQnWg/turmeric.jpg" },
+      {name_en:"Happy Happy Biscuit", name_te:"హ్యాపీ హ్యాపీ బిస్కెట్", img:"https://i.ibb.co/6nN6f8X/jaggery.jpg" },
+      {name_en:"Britannnia 50-50", name_te:"బ్రిటానియా 50-50", img:"https://i.ibb.co/p26BhqD/tea.jpg" },
+      {name_en:"Parle-G Biscuit", name_te:"పార్లే-జి బిస్కెట్", img:"https://i.ibb.co/nQ8336P/soap.jpg" },
+      {name_en:"Oreo Biscuit", name_te:"ఒరియో బిస్కెట్", img:"https://i.ibb.co/1RLQxRt/gift-box.jpg" },
+      
+      {name_en:"Whispher Sanitary Napkin(45r)", name_te:"విస్పర్ శానిటరీ నాప్‌కిన్(45r)", img:"https://i.ibb.co/2nQZ2YR/toor-dal.jpg" },
+      {name_en:"Whispher Sanitary Napkin(30r)", name_te:"విస్పర్ శానిటరీ నాప్‌కిన్(30r)", img:"https://i.ibb.co/2s1K7qL/oil.jpg" },
+      {name_en:"Whispher Sanitary Napkin(50r)", name_te:"విస్పర్ శానిటరీ నాప్‌కిన్(50r)", img:"https://i.ibb.co/7vZ1GmH/coffee.jpg" },
+      {name_en:"Whispher Sanitary Napkin(Combo)", name_te:"విస్పర్ శానిటరీ నాప్‌కిన్(Combo)", img:"https://i.ibb.co/HgFQnWg/turmeric.jpg" },
+      {name_en:"Stayfree Sanitary Napkin(45r)", name_te:"స్టే ఫ్రీ శానిటరీ నాప్‌కిన్(45r)", img:"https://i.ibb.co/HgFQnWg/turmeric.jpg" },
+      {name_en:"Stayfree Sanitary Napkin(COMBO)", name_te:"స్టే ఫ్రీ శానిటరీ నాప్‌కిన్(COMBO)", img:"https://i.ibb.co/6nN6f8X/jaggery.jpg" },
+
+
+
+
+
+
+
+      
+
+
+
+
+      
+      
+   
+    ];
+
+    // --- Init ---
+    window.addEventListener('DOMContentLoaded', () => {
+      // show login if needed
+      if (!customerName) {
+        document.getElementById('login-popup').style.display = 'block';
+      } else {
+        document.getElementById('checkout-name').value = customerName;
+      }
+
+      renderItems('grocery-items', groceryData);
+      renderItems('fancy-items', fancyData);
+
+      document.getElementById('login-continue').addEventListener('click', submitName);
+      document.getElementById('btn-en').addEventListener('click', () => switchLang('en'));
+      document.getElementById('btn-te').addEventListener('click', () => switchLang('te'));
+
+      document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', (e) => {
+        const page = a.getAttribute('data-page');
+        if (page) showPage(page, a);
+      }));
+
+      document.getElementById('search-grocery').addEventListener('input', (e) => filterItems('grocery-items', e.target.value));
+      document.getElementById('search-fancy').addEventListener('input', (e) => filterItems('fancy-items', e.target.value));
+
+      document.getElementById('goToCheckoutBtn').addEventListener('click', () => showPage('checkout'));
+      document.getElementById('placeOrderBtn').addEventListener('click', placeOrder);
+
+      document.getElementById('sendWaBtn').addEventListener('click', sendWhatsAppOrder);
+      document.getElementById('downloadBtn').addEventListener('click', downloadInvoice);
+      document.getElementById('closePopupBtn').addEventListener('click', closePopup);
+
+      switchLang(lang);
+      updateCartCount();
+      renderCart();
+    });
+
+    // --- Language ---
+    function switchLang(l) {
+      lang = l;
+      document.querySelectorAll('[data-en]').forEach(el => {
+        el.innerText = el.dataset[l] || el.dataset.en;
+      });
+      renderItems('grocery-items', groceryData);
+      renderItems('fancy-items', fancyData);
+      renderCart();
+    }
+
+    // --- Pages ---
+    function showPage(id, navEl) {
+      if (!customerName) {
+        alert((lang === 'te') ? 'దయచేసి ముందుగా మీ పేరు నమోదు చేయండి' : 'Enter your name first');
+        document.getElementById('login-popup').style.display = 'block';
+        return;
+      }
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('active');
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      if (navEl) navEl.classList.add('active');
+      if (id === 'cart') { renderCart(); toggleCheckoutBtn(); }
+      if (id === 'checkout') { document.getElementById('checkout-name').value = document.getElementById('checkout-name').value || customerName; toggleCheckoutBtn(); }
+    }
+
+    // --- Render items ---
+    function renderItems(containerId, data) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      data.forEach((item, idx) => {
+        const name = item['name_'+lang] || item.name_en;
+        const card = document.createElement('div'); card.className = 'item-card';
+        const img = document.createElement('img'); img.src = item.img; img.alt = name;
+        const p = document.createElement('p'); p.innerText = name;
+        const sel = document.createElement('select'); sel.id = `${containerId}-qty-${idx}`;
+        ['1 kg or 1L','½ kg or 1/2L','¼ kg or 1/4L','5kg or 5L','10kg','100 g','50g','Big','small','10rup','5rup','Other'].forEach(opt => { const o = document.createElement('option'); o.innerText = opt; sel.appendChild(o); });
+        const notes = document.createElement('input'); notes.type = 'text'; notes.className = 'notes'; notes.id = `${containerId}-note-${idx}`;
+        notes.placeholder = (lang==='te') ? 'ఏమైనా గమనికలు?' : 'Any notes?';
+        const btnRow = document.createElement('div'); btnRow.className = 'btn-row';
+        const addBtn = document.createElement('button'); addBtn.className = 'add-btn'; addBtn.innerText = (lang==='te')? 'జోడించండి' : 'Add';
+        const removeBtn = document.createElement('button'); removeBtn.className = 'remove-btn'; removeBtn.innerText = (lang==='te')? 'తొలగించు' : 'Remove';
+        const category = (containerId === 'grocery-items') ? 'grocery' : 'fancy';
+        addBtn.addEventListener('click', () => addToCart(category, idx));
+        removeBtn.addEventListener('click', () => removeFromCart(category, idx));
+        btnRow.appendChild(addBtn); btnRow.appendChild(removeBtn);
+        card.appendChild(img); card.appendChild(p); card.appendChild(sel); card.appendChild(notes); card.appendChild(btnRow);
+        container.appendChild(card);
+      });
+    }
+
+    // --- Filter ---
+    function filterItems(containerId, query) {
+      const q = query.trim().toLowerCase();
+      Array.from(document.getElementById(containerId).children).forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    // --- Cart ops ---
+    function addToCart(category, idx) {
+      const cid = (category === 'grocery') ? 'grocery-items' : 'fancy-items';
+      const source = (category === 'grocery') ? groceryData : fancyData;
+      const name = source[idx]['name_'+lang] || source[idx].name_en;
+      const qty = document.getElementById(`${cid}-qty-${idx}`).value;
+      const note = document.getElementById(`${cid}-note-${idx}`).value.trim();
+      cart.push({ name, qty, note });
+      saveCart();
+      updateCartCount();
+      renderCart();
+      toggleCheckoutBtn();
+    }
+
+    function removeFromCart(category, idx) {
+      const source = (category === 'grocery') ? groceryData : fancyData;
+      const name = source[idx]['name_'+lang] || source[idx].name_en;
+      const i = cart.findIndex(it => it.name === name);
+      if (i !== -1) cart.splice(i,1);
+      saveCart();
+      updateCartCount();
+      renderCart();
+      toggleCheckoutBtn();
+    }
+
+    function updateCartCount() {
+      const c = document.getElementById('cart-count');
+      c.innerText = cart.length;
+    }
+
+    function renderCart() {
+      const lst = document.getElementById('cart-list'); lst.innerHTML = '';
+      if (!cart.length) { lst.innerHTML = `<p>${(lang==='te')?'కార్ట్ ఖాళీగా ఉంది.':'Cart is empty.'}</p>`; return; }
+      cart.forEach((o,i) => {
+        const div = document.createElement('div');
+        div.style.marginBottom = '12px';
+        div.innerHTML = `<strong>${i+1}. ${escapeHtml(o.name)}</strong><div>${escapeHtml(o.qty)}${o.note?` — <em>(${escapeHtml(o.note)})</em>`:''}</div><hr>`;
+        lst.appendChild(div);
+      });
+    }
+
+    function toggleCheckoutBtn() {
+      const btn = document.getElementById('goToCheckoutBtn');
+      if (cart.length) btn.classList.add('enabled'); else btn.classList.remove('enabled');
+    }
+
+    function saveCart(){ localStorage.setItem('rk_cart', JSON.stringify(cart)); }
+
+    // --- Login ---
+    function submitName() {
+      const v = document.getElementById('customer-name').value.trim();
+      if (!v) return alert((lang==='te')?'దయచేసి పేరు నమోదు చేయండి':'Enter your name');
+      customerName = v;
+      localStorage.setItem('customerName', v);
+      document.getElementById('login-popup').style.display = 'none';
+      document.getElementById('checkout-name').value = customerName;
+    }
+
+    // --- Bill generator (DD-MM-YYYY-SEQ) daily reset ---
+    function generateBillNumber() {
+      const now = new Date();
+      const y = now.getFullYear(), m = ('0'+(now.getMonth()+1)).slice(-2), d = ('0'+now.getDate()).slice(-2);
+      const todayKey = `${d}-${m}-${y}`; // dd-mm-yyyy
+      const storedDate = localStorage.getItem('rk_lastBillDate');
+      let seq = 1;
+      if (storedDate === todayKey) {
+        seq = parseInt(localStorage.getItem('rk_dailySeq') || '0', 10) + 1;
+      } else {
+        seq = 1;
+      }
+      localStorage.setItem('rk_lastBillDate', todayKey);
+      localStorage.setItem('rk_dailySeq', seq.toString());
+      const seqStr = seq.toString().padStart(4,'0');
+      currentBillSeq = `${d}-${m}-${y}-${seqStr}`;
+      return currentBillSeq;
+    }
+
+    // --- Place order ---
+    function placeOrder() {
+      if (!cart.length) return alert((lang==='te')?'కార్టులో వస్తువులు లేవు':'Cart empty');
+      const phoneEl = document.getElementById('checkout-phone');
+      const phone = phoneEl.value.trim();
+      if (!phone) return alert((lang==='te')?'దయచేసి మీ ఫోన్ నంబర్ ఇవ్వండి':'Enter your phone');
+      const checkoutNameEl = document.getElementById('checkout-name');
+      if (!checkoutNameEl.value.trim()) checkoutNameEl.value = customerName || '';
+      const billNum = generateBillNumber();
+      document.getElementById('bill-number').innerText = billNum;
+      document.getElementById('order-success').style.display = 'block';
+    }
+
+    // --- WhatsApp send: send to OWNER with order details ---
+    function sendWhatsAppOrder() {
+      const name = document.getElementById('checkout-name').value.trim() || customerName;
+      const phoneRaw = document.getElementById('checkout-phone').value.trim() || '';
+      const custPhone = phoneRaw.replace(/[^0-9+]/g,'');
+      let msg = `${(lang==='te')?'బిల్ #':'Bill #'}: ${currentBillSeq || ''}\n${(lang==='te')?'ఆర్డర్ అను వ్యక్తి:':'Order from:'} ${name}\n${(custPhone?('Phone: '+custPhone+'\n'): '')}\n`;
+      cart.forEach((o,i) => msg += `${i+1}. ${o.name} - ${o.qty}${o.note?` (${o.note})`:''}\n`);
+      msg += `\n${(lang==='te')?'ధన్యవాదాలు!':'Thanks for shopping!'}`;
+      const waUrl = `https://wa.me/${OWNER_WA}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    // --- Download invoice (styled HTML) ---
+    function downloadInvoice() {
+      const name = document.getElementById('checkout-name').value.trim() || customerName;
+      const phone = document.getElementById('checkout-phone').value.trim() || '';
+      const now = new Date();
+      const dateStr = now.toLocaleString();
+      const billNo = currentBillSeq || generateBillNumber();
+
+      let html = `<!doctype html><html><head><meta charset="utf-8"/><title>Invoice_${billNo}</title><style>
+        body{font-family:Arial,Helvetica,sans-serif;padding:22px;color:#222;background:#fff}
+        .header{background:${getComputedStyle(document.documentElement).getPropertyValue('--primary')};color:#fff;padding:12px;border-radius:8px}
+        table{width:100%;border-collapse:collapse;margin-top:16px}
+        th,td{border:1px solid #ddd;padding:8px;text-align:left}
+        th{background:#f4f4f4}
+        .tot{font-weight:bold}
+      </style></head><body>
+      <div class="header"><h2>Rohini Kirana & General Stores</h2><div>Invoice #: ${escapeHtml(billNo)}</div><div>Date: ${escapeHtml(dateStr)}</div><div>Customer: ${escapeHtml(name)}</div><div>Phone: ${escapeHtml(phone)}</div></div>
+      <table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Notes</th></tr></thead><tbody>`;
+
+      cart.forEach((o,i) => {
+        html += `<tr><td>${i+1}</td><td>${escapeHtml(o.name)}</td><td>${escapeHtml(o.qty)}</td><td>${escapeHtml(o.note||'')}</td></tr>`;
+      });
+
+      html += `</tbody></table><p style="margin-top:20px">${(lang==='te')?'ధన్యవాదాలు!':'Thanks for shopping!'}</p></body></html>`;
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const link = document.createElement('a'); link.href = URL.createObjectURL(blob);
+      link.download = `Invoice_${billNo}.html`;
+      link.click();
+    }
+
+    function closePopup() {
+      document.getElementById('order-success').style.display = 'none';
+      // clear cart & persist
+      cart = [];
+      saveCart();
+      renderCart();
+      updateCartCount();
+      toggleCheckoutBtn();
+      // go to contact page (find nav anchor and pass it)
+      const contactNav = Array.from(document.querySelectorAll('nav a')).find(a => a.getAttribute('data-page') === 'contact');
+      showPage('contact', contactNav);
+    }
+
+    // --- Util ---
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+  </script>
+</body>
+</html>
